@@ -20,10 +20,12 @@ jobs:
           test -f Sameh_Authorized_Security_Lab_Dossier.docx || { echo "ERROR: Dossier document missing"; exit 1; }
           echo "Dossier document present"
 
-      - name: Check for secrets in documentation
+      # Heuristic check for credential assignments; policy guidance is not a secret.
+      - name: Check for credential-like assignments in documentation
+        shell: bash
         run: |
-          if grep -iE 'password|secret|token|api_key|private_key' README.md; then
-            echo "ERROR: Potential secrets found in documentation"
+          if grep -nEi '(password|secret|token|api[_-]?key|private[_-]?key)[[:space:]]*[:=][[:space:]]*[^[:space:]]+' README.md; then
+            echo "ERROR: Possible credential assignment found; inspect and redact it."
             exit 1
           fi
-          echo "No secrets found in documentation"
+          echo "No credential-like assignments found"
