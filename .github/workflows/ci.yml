@@ -1,0 +1,29 @@
+name: CI / Dossier Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify dossier document exists
+        run: |
+          test -f Sameh_Authorized_Security_Lab_Dossier.docx || { echo "ERROR: Dossier document missing"; exit 1; }
+          echo "Dossier document present"
+
+      - name: Check for secrets in documentation
+        run: |
+          if grep -iE 'password|secret|token|api_key|private_key' README.md; then
+            echo "ERROR: Potential secrets found in documentation"
+            exit 1
+          fi
+          echo "No secrets found in documentation"
