@@ -1,0 +1,31 @@
+name: CI / Dossier Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify dossier document exists
+        run: |
+          test -f Sameh_Authorized_Security_Lab_Dossier.docx || { echo "ERROR: Dossier document missing"; exit 1; }
+          echo "Dossier document present"
+
+      # Heuristic check for credential assignments; policy guidance is not a secret.
+      - name: Check for credential-like assignments in documentation
+        shell: bash
+        run: |
+          if grep -nEi '(password|secret|token|api[_-]?key|private[_-]?key)[[:space:]]*[:=][[:space:]]*[^[:space:]]+' README.md; then
+            echo "ERROR: Possible credential assignment found; inspect and redact it."
+            exit 1
+          fi
+          echo "No credential-like assignments found"
